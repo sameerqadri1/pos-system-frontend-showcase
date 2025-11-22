@@ -1,0 +1,248 @@
+import React from 'react';
+
+// Dynamic component loader to avoid circular dependencies
+const componentLoader = {
+  '/dashboard': () => import('../pages/Dashboard').then(module => module.default || module.Dashboard),
+  '/sales': () => import('../pages/Sales').then(module => module.Sales),
+  '/purchase': () => import('../pages/Purchase').then(module => module.Purchase),
+  '/import-purchase': () => import('../pages/ImportPurchase').then(module => module.default || module.ImportPurchase),
+  '/products': () => import('../pages/Products').then(module => module.default || module.Products),
+  '/customers': () => import('../pages/Customers').then(module => module.Customers),
+  '/customer-analytics': () => import('../pages/CustomerAnalytics').then(module => module.default || module.CustomerAnalytics),
+  '/suppliers': () => import('../pages/Suppliers').then(module => module.Suppliers),
+  '/investors': () => import('../pages/Investors').then(module => module.default || module.Investors),
+  '/orders': () => import('../pages/Orders').then(module => module.Orders),
+  '/inventory': () => import('../pages/Inventory').then(module => module.Inventory),
+  '/inventory-alerts': () => import('../pages/InventoryAlerts').then(module => module.default || module.InventoryAlerts),
+  '/anomaly-detection': () => import('../pages/AnomalyDetection').then(module => module.default || module.AnomalyDetection),
+  '/sale-returns': () => import('../pages/SaleReturns').then(module => module.default),
+  '/sales-orders': () => import('../pages/SalesOrders').then(module => module.SalesOrders),
+  '/purchase-orders': () => import('../pages/PurchaseOrders').then(module => module.PurchaseOrders),
+  '/purchase-invoices': () => import('../pages/PurchaseInvoices').then(module => module.default || module.PurchaseInvoices),
+  '/market-prices': () => import('../pages/MarketPrices').then(module => module.default || module.MarketPrices),
+  '/reports': () => import('../pages/Reports').then(module => module.Reports),
+  '/pl-statements': () => import('../pages/PLStatements').then(module => module.PLStatements),
+  '/balance-sheet-statement': () => import('../pages/BalanceSheetStatement').then(module => module.BalanceSheetStatement),
+  '/discounts': () => import('../pages/Discounts').then(module => module.default),
+  '/cash-payments': () => import('../pages/CashPayments').then(module => module.default),
+  '/expenses': () => import('../pages/Expenses').then(module => module.default),
+  '/daily-cash': () => import('../pages/DailyCashClosing').then(module => module.default || module.DailyCashClosing),
+  '/till': () => import('../pages/DailyCashClosing').then(module => module.default || module.DailyCashClosing),
+  '/bank-payments': () => import('../pages/BankPayments').then(module => module.default),
+  '/cash-receipts': () => import('../pages/CashReceipts').then(module => module.default),
+  '/cash-receiving': () => import('../pages/CashReceiving').then(module => module.default),
+  '/bank-receipts': () => import('../pages/BankReceipts').then(module => module.default),
+  '/cities': () => import('../pages/Cities').then(module => module.default || module.Cities),
+  '/settings': () => import('../pages/Settings').then(module => module.Settings),
+  '/chart-of-accounts': () => import('../pages/ChartOfAccounts').then(module => module.default || module.ChartOfAccounts),
+  '/account-ledger': () => import('../pages/AccountLedgerSummary').then(module => module.default),
+  '/journal-vouchers': () => import('../pages/JournalVouchers').then(module => module.default),
+  '/drop-shipping': () => import('../pages/DropShipping').then(module => module.default || module.DropShipping),
+  '/help': () => import('../pages/Help').then(module => module.default || module.Help),
+  '/attendance': () => import('../pages/Attendance').then(module => module.default || module.Attendance),
+  '/employees': () => import('../pages/Employees').then(module => module.default || module.Employees),
+  '/cctv-access': () => import('../pages/CCTVAccess').then(module => module.default || module.CCTVAccess)
+};
+
+// Component registry mapping routes to component metadata
+export const componentRegistry = {
+  '/dashboard': {
+    title: 'Dashboard',
+    icon: 'LayoutDashboard',
+    allowMultiple: false
+  },
+  '/sales': {
+    title: 'Sales',
+    icon: 'CreditCard',
+    allowMultiple: true
+  },
+  '/purchase': {
+    title: 'Purchase',
+    icon: 'Truck',
+    allowMultiple: true
+  },
+  '/import-purchase': {
+    title: 'Import Purchase',
+    icon: 'Truck',
+    allowMultiple: true
+  },
+  '/products': {
+    title: 'Products',
+    icon: 'Package'
+  },
+  '/customers': {
+    title: 'Customers',
+    icon: 'Users'
+  },
+  '/customer-analytics': {
+    title: 'Customer Analytics',
+    icon: 'BarChart3'
+  },
+  '/suppliers': {
+    title: 'Suppliers',
+    icon: 'Building'
+  },
+  '/investors': {
+    title: 'Investors',
+    icon: 'TrendingUp',
+    allowMultiple: true
+  },
+  '/orders': {
+    title: 'Orders',
+    icon: 'ShoppingCart'
+  },
+  '/inventory': {
+    title: 'Inventory',
+    icon: 'Warehouse'
+  },
+  '/inventory-alerts': {
+    title: 'Inventory Alerts',
+    icon: 'AlertTriangle'
+  },
+  '/anomaly-detection': {
+    title: 'Anomaly Detection',
+    icon: 'AlertTriangle'
+  },
+  '/sale-returns': {
+    title: 'Sale Returns',
+    icon: 'RotateCcw',
+    allowMultiple: true
+  },
+  '/sales-orders': {
+    title: 'Sales Orders',
+    icon: 'FileText',
+    allowMultiple: true
+  },
+  '/purchase-orders': {
+    title: 'Purchase Orders',
+    icon: 'FileText',
+    allowMultiple: true
+  },
+  '/purchase-invoices': {
+    title: 'Purchase Invoices',
+    icon: 'Search',
+    allowMultiple: true
+  },
+  '/market-prices': {
+    title: 'Current Market Prices',
+    icon: 'Tag',
+    allowMultiple: true
+  },
+  '/reports': {
+    title: 'Reports',
+    icon: 'BarChart3'
+  },
+  '/pl-statements': {
+    title: 'P&L Statements',
+    icon: 'BarChart3'
+  },
+  '/balance-sheet-statement': {
+    title: 'Balance Sheet',
+    icon: 'FileText'
+  },
+  '/discounts': {
+    title: 'Discounts',
+    icon: 'Tag'
+  },
+  '/cash-payments': {
+    title: 'Cash Payments',
+    icon: 'CreditCard',
+    allowMultiple: true
+  },
+  '/expenses': {
+    title: 'Expenses',
+    icon: 'Wallet'
+  },
+  '/daily-cash': {
+    title: 'Daily Cash Closing',
+    icon: 'Wallet',
+    allowMultiple: false
+  },
+  '/till': {
+    title: 'Daily Cash Closing',
+    icon: 'Wallet',
+    allowMultiple: false
+  },
+  '/bank-payments': {
+    title: 'Bank Payments',
+    icon: 'CreditCard',
+    allowMultiple: true
+  },
+  '/cash-receipts': {
+    title: 'Cash Receipts',
+    icon: 'Receipt',
+    allowMultiple: true
+  },
+  '/cash-receiving': {
+    title: 'Multi Cash Receipt',
+    icon: 'Receipt',
+    allowMultiple: true
+  },
+  '/bank-receipts': {
+    title: 'Bank Receipts',
+    icon: 'Receipt',
+    allowMultiple: true
+  },
+  '/cities': {
+    title: 'Cities',
+    icon: 'MapPin'
+  },
+  '/settings': {
+    title: 'Settings',
+    icon: 'Settings'
+  },
+  '/chart-of-accounts': {
+    title: 'Chart of Accounts',
+    icon: 'FolderTree'
+  },
+  '/account-ledger': {
+    title: 'Account Ledger Summary',
+    icon: 'Book',
+    allowMultiple: true
+  },
+  '/journal-vouchers': {
+    title: 'Journal Vouchers',
+    icon: 'FileText',
+    allowMultiple: true
+  },
+  '/drop-shipping': {
+    title: 'Drop Shipping',
+    icon: 'ArrowRight',
+    allowMultiple: true
+  },
+  '/help': {
+    title: 'Help & Support',
+    icon: 'HelpCircle'
+  },
+  '/attendance': {
+    title: 'Attendance',
+    icon: 'Clock',
+    allowMultiple: true
+  },
+  '/employees': {
+    title: 'Employees',
+    icon: 'Users',
+    allowMultiple: true
+  },
+  '/cctv-access': {
+    title: 'CCTV Access',
+    icon: 'Camera',
+    allowMultiple: true
+  }
+};
+
+// Helper function to get component info by path
+export const getComponentInfo = (path) => {
+  const info = componentRegistry[path];
+  if (!info) return null;
+  
+  return {
+    ...info,
+    component: componentLoader[path]
+  };
+};
+
+// Helper function to get all available routes
+export const getAllRoutes = () => {
+  return Object.keys(componentRegistry);
+};

@@ -1,0 +1,202 @@
+/**
+ * Period Comparison Section Component
+ * Complete section for period-over-period comparisons with Recharts
+ */
+
+import React, { useState, Suspense, lazy } from 'react';
+import { BarChart3 } from 'lucide-react';
+
+const PeriodOverviewBarChart = lazy(() => import('./PeriodOverviewBarChart'));
+import PeriodSelector from './PeriodSelector';
+import PeriodComparisonCard from './PeriodComparisonCard';
+import ComparisonChart from './ComparisonChart';
+import { usePeriodComparison } from '../hooks/usePeriodComparison';
+import { getPeriodLabel } from '../utils/periodComparisons';
+import { LoadingSpinner } from './LoadingSpinner';
+
+export const PeriodComparisonSection = ({
+  title = 'Period Comparison',
+  metrics = [],
+  additionalCards = [],
+  fetchFunction,
+  className = ''
+}) => {
+  const [periodType, setPeriodType] = useState('month');
+  const [customRange, setCustomRange] = useState(null);
+
+  // Use period comparison hook - fetch once for all metrics
+  const mainComparison = usePeriodComparison(
+    fetchFunction || (metrics[0]?.fetchFunction),
+    periodType,
+    customRange
+  );
+
+  // Extract values for each metric from the fetched data
+  const extractValue = (data, field) => {
+    if (!data) return 0;
+    if (data.data?.data?.[field] !== undefined) return data.data.data[field];
+    if (data.data?.[field] !== undefined) return data.data[field];
+    if (data[field] !== undefined) return data[field];
+    return 0;
+  };
+
+  // Field mapping for common metrics
+  const fieldMap = {
+    'Total Revenue': 'totalRevenue',
+    'Total Orders': 'totalOrders',
+    'Average Order Value': 'averageOrderValue',
+    'Total Items Sold': 'totalItems',
+    'Net Revenue': 'netRevenue',
+    'Total Discounts': 'totalDiscounts'
+  };
+
+  const comparisons = metrics.map(metric => {
+    const field = fieldMap[metric.title] || 'total';
+    const currentValue = extractValue(mainComparison.currentData, field);
+    const previousValue = extractValue(mainComparison.previousData, field);
+    
+    const percentageChange = previousValue !== 0 && previousValue !== null
+      ? ((currentValue - previousValue) / previousValue) * 100
+      : currentValue > 0 ? 100 : 0;
+
+    return {
+      ...metric,
+      currentValue,
+      previousValue,
+      percentageChange,
+      comparison: {
+        current: currentValue,
+        previous: previousValue,
+        percentageChange,
+        absoluteChange: currentValue - previousValue
+      }
+    };
+  });
+
+  const isLoading = mainComparison.isLoading;
+
+  const currentLabel = getPeriodLabel(periodType === 'custom' ? 'custom' : `current-${periodType}`, new Date());
+  const previousLabel = getPeriodLabel(periodType === 'custom' ? 'custom' : `last-${periodType}`, new Date());
+
+  // Combined chart data: one row per metric with current & previous
+  const combinedChartData = comparisons.length > 0
+    ? comparisons.map((c) => ({
+        metric: c.title.replace('Total ', '').replace(' ', '\n'),
+        current: c.currentValue,
+        previous: c.previousValue
+      }))
+    : [];
+
+  return (
+    <div className={`space-y-5 ${className}`}>
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
+        <div className="flex items-center space-x-2">
+          <BarChart3 className="h-5 w-5 text-gray-600" />
+          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+        </div>
+        <div className="w-full sm:w-auto">
+          <PeriodSelector
+            value={periodType}
+            onChange={(value) => {
+              setPeriodType(value);
+              if (value !== 'custom') setCustomRange(null);
+            }}
+            showCustomDatePicker={periodType === 'custom'}
+            customStartDate={customRange?.start}
+            customEndDate={customRange?.end}
+            onCustomDateChange={setCustomRange}
+          />
+        </div>
+      </div>
+
+      {/* Period Labels */}
+      {!isLoading && comparisons.length > 0 && (
+        <div className="text-xs sm:text-sm text-gray-600 flex items-center flex-wrap gap-x-2">
+          <span><strong>Current:</strong> {currentLabel}</span>
+          <span>vs</span>
+          <span><strong>Previous:</strong> {previousLabel}</span>
+        </div>
+      )}
+
+      {isLoading && (
+        <div className="flex items-center justify-center py-12">
+          <LoadingSpinner size="lg" />
+        </div>
+      )}
+
+      {!isLoading && (
+        <>
+          {/* Summary cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            {comparisons.map((comparison, index) => (
+              <PeriodComparisonCard
+                key={index}
+                title={comparison.title}
+                currentValue={comparison.currentValue}
+                previousValue={comparison.previousValue}
+                targetValue={comparison.targetValue}
+                format={comparison.format || 'currency'}
+                icon={comparison.icon}
+                iconColor={comparison.iconColor}
+                iconTextColor={comparison.iconTextColor || 'text-white'}
+                showTarget={comparison.showTarget}
+              />
+            ))}
+            {additionalCards.map((card, index) => (
+              <PeriodComparisonCard
+                key={`additional-${index}`}
+                title={card.title}
+                subtitle={card.subtitle}
+                currentValue={card.currentValue}
+                previousValue={card.previousValue ?? null}
+                format={card.format || 'number'}
+                icon={card.icon}
+                iconColor={card.iconColor || 'bg-slate-500'}
+                iconTextColor={card.iconTextColor || 'text-white'}
+                hideComparisonDetails={card.hideComparisonDetails !== false}
+              />
+            ))}
+          </div>
+
+          {/* Combined overview chart */}
+          {combinedChartData.length > 0 && (
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden p-4">
+              <h3 className="text-sm font-semibold text-gray-900 mb-4">Performance overview</h3>
+              <Suspense
+                fallback={(
+                  <div className="h-[280px] bg-gray-50 rounded-lg animate-pulse border border-gray-100" aria-hidden />
+                )}
+              >
+                <PeriodOverviewBarChart
+                  combinedChartData={combinedChartData}
+                  currentLabel={currentLabel}
+                  previousLabel={previousLabel}
+                />
+              </Suspense>
+            </div>
+          )}
+
+          {/* Individual comparison charts */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {comparisons.slice(0, 4).map((comparison, index) => (
+              <ComparisonChart
+                key={index}
+                title={comparison.title}
+                currentPeriod={comparison.currentValue}
+                previousPeriod={comparison.previousValue}
+                currentLabel={currentLabel}
+                previousLabel={previousLabel}
+                format={comparison.format || 'currency'}
+                height={200}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default PeriodComparisonSection;
+

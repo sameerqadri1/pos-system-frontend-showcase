@@ -1,0 +1,545 @@
+/**
+ * =========================================================================
+ * SINGLE SOURCE OF TRUTH — All @media print rules for the entire app.
+ * Imported once in index.jsx. Do NOT add @media print blocks elsewhere.
+ *
+ * Architecture:
+ *   A4 / Ledger  → .print-document, .account-ledger-print, .receipt-voucher
+ *   Thermal      → .thermal-receipt (never shares table/body rules with A4)
+ *
+ * react-to-print iframe styles: printPageStyle.js + thermalPrintConfig.js
+ * =========================================================================
+ */
+
+@media print {
+
+  /* ── Page defaults ─────────────────────────────────────────────────── */
+  @page {
+    size: auto;
+    margin: 0;
+  }
+
+  @page thermal {
+    size: 80mm 297mm;
+    margin: 0;
+  }
+
+  /* ── Hide UI elements ──────────────────────────────────────────────── */
+  .no-print,
+  .print\:hidden,
+  nav,
+  header:not(.print-header),
+  aside,
+  .sidebar,
+  .navbar,
+  button:not(.print\:block),
+  .btn,
+  .filters,
+  .search,
+  [role="banner"],
+  [role="button"],
+  [type="button"],
+  [type="submit"],
+  .print-toolbar,
+  .print-preview-wrapper .no-print,
+  [data-print-hide="true"] {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  /* ── Body reset — thermal has zero padding; A4/ledger get 10mm ───── */
+  html, body {
+    height: auto !important;
+    min-height: auto !important;
+  }
+
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: 'Inter', Arial, Helvetica, sans-serif !important;
+    font-size: 11px !important;
+    color: #000 !important;
+    background: #fff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body:not(:has(.thermal-receipt)) {
+    padding: 10mm !important;
+  }
+
+  /* ── Print preview transforms ────────────────────────────────────── */
+  .print-preview-scale {
+    transform: none !important;
+  }
+
+  .print-wrapper,
+  .print-preview-scale,
+  .print-modal-preview {
+    box-shadow: none !important;
+    border: none !important;
+    transform: none !important;
+    overflow: visible !important;
+  }
+
+  /* Restore desktop invoice layout when printing from mobile preview */
+  .print-modal-preview .print-document__company {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0 !important;
+    margin-bottom: 28px !important;
+  }
+
+  .print-modal-preview .print-document__company-details {
+    text-align: right !important;
+  }
+
+  .print-modal-preview .print-document__company-name {
+    font-size: 30px !important;
+  }
+
+  .print-modal-preview .print-document__info-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+    gap: 24px !important;
+  }
+
+  .print-modal-preview .print-document__summary {
+    justify-content: flex-end !important;
+  }
+
+  .print-modal-preview .print-document__summary-table {
+    width: 260px !important;
+  }
+
+  .print-modal-preview .layout2-header .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  }
+
+  .print-modal-preview .grid.grid-cols-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  }
+
+  /* ── A4 .print-document ──────────────────────────────────────────── */
+  .print-document {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    page-break-inside: avoid;
+  }
+
+  .print-document__logo-placeholder {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* A4 tables — scoped, never affects .thermal-receipt */
+  .print-document table,
+  .print-document__table,
+  .receipt-voucher table,
+  .layout2-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 11px !important;
+    table-layout: auto !important;
+  }
+
+  .print-document th,
+  .print-document td,
+  .print-document__table th,
+  .print-document__table td,
+  .receipt-voucher th,
+  .receipt-voucher td,
+  .layout2-table th,
+  .layout2-table td {
+    border: 1px solid #000 !important;
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+    height: auto !important;
+    line-height: 1.2 !important;
+  }
+
+  .print-document th,
+  .print-document__table th,
+  .layout2-table th {
+    background-color: #f3f4f6 !important;
+    font-weight: 700 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-document tr,
+  .receipt-voucher tr {
+    page-break-inside: avoid !important;
+  }
+
+  .print-document thead,
+  .receipt-voucher thead {
+    display: table-header-group !important;
+  }
+
+  /* ── A4 layout helpers ───────────────────────────────────────────── */
+  .print-layout-a4 {
+    font-size: 11px;
+    max-width: 100%;
+  }
+
+  .print-layout-a4 .print-document__company-name {
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .print-layout-a4 .print-document__logo-img {
+    max-height: 60px;
+    max-width: 200px;
+  }
+
+  .print-layout-a4 .layout2-table th,
+  .print-layout-a4 .layout2-table td {
+    border: 1px solid #000 !important;
+    padding: 4px;
+  }
+
+  .receipt-voucher {
+    page-break-inside: avoid;
+  }
+
+  /* ── THERMAL — scoped to .thermal-receipt only ───────────────────── */
+  .print-thermal-root {
+    width: var(--thermal-paper-width, 80mm);
+    max-width: var(--thermal-paper-width, 80mm);
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+    overflow: visible;
+  }
+
+  body:has(.thermal-receipt) {
+    padding: 0 !important;
+    width: var(--thermal-paper-width, 80mm);
+    max-width: var(--thermal-paper-width, 80mm);
+  }
+
+  .thermal-receipt {
+    width: var(--thermal-content-width, 76mm);
+    max-width: var(--thermal-content-width, 76mm);
+    margin: 0 var(--thermal-horizontal-margin, 2mm);
+    padding: 1mm 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: var(--thermal-font-size, 11px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: #000;
+    background: #fff;
+    display: block;
+    overflow: visible;
+    transform: none;
+    page-break-inside: auto;
+  }
+
+  .thermal-receipt * {
+    box-sizing: border-box;
+    color: #000;
+    border-color: #000;
+  }
+
+  .thermal-receipt__store-name {
+    font-size: var(--thermal-store-name-font-size, 19px);
+    font-weight: 800;
+  }
+
+  .thermal-receipt__store-details {
+    font-size: var(--thermal-store-details-font-size, 9px);
+  }
+
+  .thermal-receipt__row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2mm;
+    align-items: start;
+    margin-bottom: 0.5mm;
+    font-size: var(--thermal-table-font-size, 10px);
+  }
+
+  .thermal-receipt__row-label {
+    min-width: 0;
+    word-wrap: break-word;
+  }
+
+  .thermal-receipt__row-value {
+    text-align: right;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .thermal-receipt__row-value--wrap {
+    white-space: normal;
+    word-wrap: break-word;
+    word-break: normal;
+    max-width: 75%;
+    text-align: right;
+  }
+
+  .thermal-receipt__table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1mm 0;
+    table-layout: fixed;
+  }
+
+  .thermal-receipt__table th,
+  .thermal-receipt__table td {
+    border: none;
+    border-bottom: 1px solid #000;
+    padding: 0.8mm 0;
+    font-size: var(--thermal-table-font-size, 10px);
+    font-weight: 600;
+    vertical-align: top;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    overflow: hidden;
+  }
+
+  .thermal-receipt__table th {
+    font-weight: 800;
+  }
+
+  .thermal-receipt__table th:nth-child(1),
+  .thermal-receipt__table td:nth-child(1) {
+    width: 7%;
+    text-align: center;
+  }
+
+  .thermal-receipt__table th:nth-child(2),
+  .thermal-receipt__table td:nth-child(2) {
+    width: 38%;
+    text-align: left;
+  }
+
+  .thermal-receipt__table th:nth-child(3),
+  .thermal-receipt__table td:nth-child(3) {
+    width: 10%;
+    text-align: center;
+  }
+
+  .thermal-receipt__table th:nth-child(4),
+  .thermal-receipt__table td:nth-child(4) {
+    width: 22%;
+    text-align: right;
+  }
+
+  .thermal-receipt__table th:nth-child(5),
+  .thermal-receipt__table td:nth-child(5) {
+    width: 23%;
+    text-align: right;
+  }
+
+  .thermal-receipt__summary-row--total {
+    font-size: var(--thermal-total-font-size, 13px);
+    font-weight: bold;
+    border-top: 1px solid #000;
+    margin-top: 1mm;
+    padding-top: 1mm;
+  }
+
+  .thermal-receipt__table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .thermal-receipt__divider {
+    border-top: 1px dashed #000;
+    margin: 1mm 0;
+    width: 100%;
+  }
+
+  .thermal-receipt__barcode canvas {
+    width: var(--thermal-barcode-width, 52mm);
+    max-width: var(--thermal-barcode-width, 52mm);
+    height: var(--thermal-barcode-height, 10mm);
+    display: block;
+    margin: 0 auto;
+    image-rendering: auto;
+    transform: none;
+  }
+
+  /* ── Ledger / Summary print header & footer ──────────────────────── */
+  .print-header {
+    text-align: center;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #000;
+  }
+
+  .print-header h1 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .print-footer {
+    margin-top: 10px;
+    text-align: right;
+    font-size: 8px;
+    border-top: 1px solid #000;
+    padding-top: 4px;
+  }
+
+  /* ── Account Ledger Summary colors ───────────────────────────────── */
+  .account-ledger-print {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .account-ledger-print table,
+  .account-ledger-print-table,
+  .account-ledger-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    font-size: 10px !important;
+  }
+
+  .account-ledger-print th,
+  .account-ledger-print td,
+  .account-ledger-print-table th,
+  .account-ledger-print-table td,
+  .account-ledger-table th,
+  .account-ledger-table td {
+    border: 1px solid #000 !important;
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Customer = emerald */
+  .account-ledger-print--customer .account-ledger-print-thead th {
+    background-color: #059669 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .account-ledger-print--customer .account-ledger-print-opening td {
+    background-color: #ecfdf5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .account-ledger-print--customer .account-ledger-print-subtotal td {
+    background-color: #d1fae5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .account-ledger-print--customer .account-ledger-print-total td {
+    background-color: #a7f3d0 !important;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Supplier = blue */
+  .account-ledger-print--supplier .account-ledger-print-thead th {
+    background-color: #2563eb !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .account-ledger-print--supplier .account-ledger-print-opening td {
+    background-color: #eff6ff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .account-ledger-print--supplier .account-ledger-print-subtotal td {
+    background-color: #dbeafe !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .account-ledger-print--supplier .account-ledger-print-total td {
+    background-color: #bfdbfe !important;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Expense = amber */
+  .account-ledger-print--expense .account-ledger-print-thead th {
+    background-color: #d97706 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .account-ledger-print--expense .account-ledger-print-opening td {
+    background-color: #fffbeb !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .account-ledger-print--expense .account-ledger-print-subtotal td {
+    background-color: #fef3c7 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .account-ledger-print--expense .account-ledger-print-total td {
+    background-color: #fde68a !important;
+    font-weight: bold;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ── Sale invoice = emerald ──────────────────────────────────────── */
+  .print-document--sale .print-document__table th,
+  .print-document--sale .layout2-table th {
+    background-color: #059669 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-document--sale .print-document__section-label {
+    color: #047857 !important;
+    border-bottom-color: #10b981 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-document--sale .print-document__summary-row--total {
+    background-color: #d1fae5 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-document--sale .print-document__summary-table {
+    border-color: #10b981 !important;
+  }
+
+  /* ── Purchase invoice = blue ─────────────────────────────────────── */
+  .print-document--purchase .print-document__table th,
+  .print-document--purchase .layout2-table th {
+    background-color: #2563eb !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-document--purchase .print-document__section-label {
+    color: #1d4ed8 !important;
+    border-bottom-color: #3b82f6 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-document--purchase .print-document__summary-row--total {
+    background-color: #dbeafe !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-document--purchase .print-document__summary-table {
+    border-color: #3b82f6 !important;
+  }
+
+  /* ── Utility classes ─────────────────────────────────────────────── */
+  .text-right { text-align: right !important; }
+  .text-left { text-align: left !important; }
+  .text-center { text-align: center !important; }
+  .font-bold { font-weight: 700 !important; }
+  .print-amount { font-size: 9px !important; }
+}
