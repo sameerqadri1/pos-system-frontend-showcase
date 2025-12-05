@@ -1,0 +1,166 @@
+import { api } from '../api';
+
+export const customersApi = api.injectEndpoints({
+  endpoints: (builder) => ({
+    getCustomers: builder.query({
+      query: (params) => {
+        // Filter out empty string parameters
+        const filteredParams = {};
+        Object.keys(params || {}).forEach(key => {
+          const value = params[key];
+          // Only include non-empty values (skip empty strings, null, undefined)
+          if (value !== '' && value !== null && value !== undefined) {
+            filteredParams[key] = value;
+          }
+        });
+        return {
+          url: 'customers',
+          method: 'get',
+          params: filteredParams,
+        };
+      },
+      keepUnusedDataFor: 60,
+      providesTags: (result) => {
+        const list =
+          result?.data?.customers ||
+          result?.customers ||
+          result?.items ||
+          [];
+        return list.length
+          ? [
+              ...list.map(({ _id, id }) => ({ type: 'Customers', id: _id || id })),
+              { type: 'Customers', id: 'LIST' },
+            ]
+          : [{ type: 'Customers', id: 'LIST' }];
+      },
+    }),
+    getCustomer: builder.query({
+      query: (id) => ({
+        url: `customers/${id}`,
+        method: 'get',
+      }),
+      providesTags: (_res, _err, id) => [{ type: 'Customers', id }],
+    }),
+    createCustomer: builder.mutation({
+      query: (data) => ({
+        url: 'customers',
+        method: 'post',
+        data,
+      }),
+      invalidatesTags: [
+        { type: 'Customers', id: 'LIST' },
+        { type: 'Customers', id: 'BY_CITIES' },
+        { type: 'Customers', id: 'SEARCH' },
+        { type: 'Customers', id: 'CHECK' },
+        { type: 'Accounting' },
+        { type: 'Reports', id: 'CUSTOMER_REPORT' },
+        { type: 'Reports', id: 'CUSTOMER_ANALYTICS' },
+        { type: 'Reports', id: 'CUSTOMER_ANALYTICS_SUMMARY' },
+        { type: 'Reports', id: 'PARTY_BALANCE' },
+      ],
+    }),
+    updateCustomer: builder.mutation({
+      query: ({ id, ...data }) => ({
+        url: `customers/${id}`,
+        method: 'put',
+        data,
+      }),
+      invalidatesTags: (_res, _err, { id }) => [
+        { type: 'Customers', id },
+        { type: 'Customers', id: 'LIST' },
+        { type: 'Customers', id: 'BY_CITIES' },
+        { type: 'Customers', id: 'SEARCH' },
+        { type: 'Customers', id: 'CHECK' },
+        { type: 'Accounting' },
+        { type: 'Sales', id: 'LIST' },
+        { type: 'Orders', id: 'LIST' },
+        { type: 'Reports', id: 'CUSTOMER_REPORT' },
+        { type: 'Reports', id: 'CUSTOMER_ANALYTICS' },
+        { type: 'Reports', id: 'CUSTOMER_ANALYTICS_SUMMARY' },
+        { type: 'Reports', id: 'PARTY_BALANCE' },
+        { type: 'Reports', id: 'SALES_REPORT' },
+      ],
+    }),
+    deleteCustomer: builder.mutation({
+      query: (id) => ({
+        url: `customers/${id}`,
+        method: 'delete',
+      }),
+      invalidatesTags: (_res, _err, id) => [
+        { type: 'Customers', id },
+        { type: 'Customers', id: 'LIST' },
+        { type: 'Customers', id: 'BY_CITIES' },
+        { type: 'Customers', id: 'SEARCH' },
+        { type: 'Customers', id: 'CHECK' },
+        { type: 'Accounting' },
+        { type: 'Sales', id: 'LIST' },
+        { type: 'Orders', id: 'LIST' },
+        { type: 'Reports', id: 'CUSTOMER_REPORT' },
+        { type: 'Reports', id: 'CUSTOMER_ANALYTICS' },
+        { type: 'Reports', id: 'CUSTOMER_ANALYTICS_SUMMARY' },
+        { type: 'Reports', id: 'PARTY_BALANCE' },
+        { type: 'Reports', id: 'SALES_REPORT' },
+      ],
+    }),
+    checkEmail: builder.query({
+      query: ({ email, excludeId }) => ({
+        url: `customers/check-email/${encodeURIComponent(email)}`,
+        method: 'get',
+        params: excludeId ? { excludeId } : undefined,
+      }),
+      providesTags: [{ type: 'Customers', id: 'CHECK' }],
+    }),
+    checkBusinessName: builder.query({
+      query: ({ businessName, excludeId }) => ({
+        url: `customers/check-business-name/${encodeURIComponent(businessName)}`,
+        method: 'get',
+        params: excludeId ? { excludeId } : undefined,
+      }),
+      providesTags: [{ type: 'Customers', id: 'CHECK' }],
+    }),
+    cities: builder.query({
+      query: () => ({
+        url: 'customers/cities',
+        method: 'get',
+      }),
+      providesTags: [{ type: 'Customers', id: 'CITIES' }],
+    }),
+    getCustomersByCities: builder.query({
+      query: (params) => ({
+        url: 'customers/by-cities',
+        method: 'get',
+        params,
+      }),
+      providesTags: [{ type: 'Customers', id: 'BY_CITIES' }],
+    }),
+    bulkCreateCustomers: builder.mutation({
+      query: ({ customers, autoCreateCities = true }) => ({
+        url: 'customers/bulk-create',
+        method: 'post',
+        data: { customers, autoCreateCities },
+      }),
+      invalidatesTags: [
+        { type: 'Customers', id: 'LIST' },
+        { type: 'Customers', id: 'SEARCH' },
+        { type: 'Reports', id: 'CUSTOMER_REPORT' },
+      ],
+    }),
+  }),
+  overrideExisting: false,
+});
+
+export const {
+  useGetCustomersQuery,
+  useGetCustomerQuery,
+  useLazyGetCustomerQuery,
+  useLazyGetCustomersQuery,
+  useCreateCustomerMutation,
+  useUpdateCustomerMutation,
+  useDeleteCustomerMutation,
+  useLazyCheckEmailQuery,
+  useLazyCheckBusinessNameQuery,
+  useCitiesQuery,
+  useGetCustomersByCitiesQuery,
+  useLazyGetCustomersByCitiesQuery,
+  useBulkCreateCustomersMutation,
+} = customersApi;
