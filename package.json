@@ -1,7 +1,7 @@
 {
-    "name": "pos-system-frontend-showcase",
+    "name": "financial-webapp-ui-development",
     "version": "1.0.0",
-    "description": "Enterprise Point of Sale & Financial Management System - Frontend UI Showcase",
+    "description": "Enterprise Financial WebApp UI Development Showcase",
     "private": false,
     "dependencies": {
         "@date-fns/tz": "^1.4.1",
